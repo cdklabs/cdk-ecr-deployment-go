@@ -30,23 +30,17 @@ image := awscdk.NewDockerImageAsset(this, jsii.String("CDKDockerImage"), &Docker
 })
 
 // Copy from cdk docker image asset to another ECR.
-// Copy from cdk docker image asset to another ECR.
 ecrdeploy.NewECRDeployment(this, jsii.String("DeployDockerImage1"), &ECRDeploymentProps{
 	Src: ecrdeploy.NewDockerImageName(image.ImageUri),
 	Dest: ecrdeploy.NewDockerImageName(fmt.Sprintf("%v.dkr.ecr.us-west-2.amazonaws.com/my-nginx:latest", cdk.Aws_ACCOUNT_ID())),
 })
 
 // Copy from docker registry to ECR.
-// Copy from docker registry to ECR.
 ecrdeploy.NewECRDeployment(this, jsii.String("DeployDockerImage2"), &ECRDeploymentProps{
 	Src: ecrdeploy.NewDockerImageName(jsii.String("nginx:latest")),
 	Dest: ecrdeploy.NewDockerImageName(fmt.Sprintf("%v.dkr.ecr.us-west-2.amazonaws.com/my-nginx2:latest", cdk.Aws_ACCOUNT_ID())),
 })
 
-// Copy from private docker registry to ECR.
-// The format of secret in aws secrets manager must be either:
-// - plain text in format <username>:<password>
-// - json in format {"username":"<username>","password":"<password>"}
 // Copy from private docker registry to ECR.
 // The format of secret in aws secrets manager must be either:
 // - plain text in format <username>:<password>
@@ -58,15 +52,14 @@ ecrdeploy.NewECRDeployment(this, jsii.String("DeployDockerImage3"), &ECRDeployme
 	Dest: ecrdeploy.NewDockerImageName(fmt.Sprintf("%v.dkr.ecr.us-west-2.amazonaws.com/my-nginx3:latest", cdk.Aws_ACCOUNT_ID())),
 }).AddToPrincipalPolicy(awscdk.Aws_iam.NewPolicyStatement(&PolicyStatementProps{
 	Effect: awscdk.*Aws_iam.Effect_ALLOW,
-	Actions: []*string{
+	Actions: &[]*string{
 		jsii.String("secretsmanager:GetSecretValue"),
 	},
-	Resources: []*string{
+	Resources: &[]*string{
 		jsii.String("*"),
 	},
 }))
 
-// Copy multi-architecture image index (manifest) with all architectures.
 // Copy multi-architecture image index (manifest) with all architectures.
 ecrdeploy.NewECRDeployment(this, jsii.String("DeployDockerImage4"), &ECRDeploymentProps{
 	Src: ecrdeploy.NewDockerImageName(jsii.String("public.ecr.aws/nginx/nginx:latest")),
@@ -78,9 +71,6 @@ ecrdeploy.NewECRDeployment(this, jsii.String("DeployDockerImage4"), &ECRDeployme
 	},
 })
 
-// Copy image to a public ECR registry.
-// The required ecr-public and sts permissions are automatically attached
-// when the destination is a public.ecr.aws URI.
 // Copy image to a public ECR registry.
 // The required ecr-public and sts permissions are automatically attached
 // when the destination is a public.ecr.aws URI.
